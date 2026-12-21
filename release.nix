@@ -161,6 +161,11 @@ in
   tests.services-activate-system = makeTest ./tests/services-activate-system.nix;
   tests.services-activate-system-changed-label-prefix = makeTest ./tests/services-activate-system-changed-label-prefix.nix;
   tests.services-buildkite-agent = makeTest ./tests/services-buildkite-agent.nix;
+  tests.services-container = makeTest ./tests/services-container.nix;
+  tests.services-container-checks = makeTest ./tests/services-container-checks.nix;
+  tests.services-container-disabled = makeTest ./tests/services-container-disabled.nix;
+  tests.services-container-no-primary-user = makeTest ./tests/services-container-no-primary-user.nix;
+  tests.services-container-requires-primary-user = makeTest ./tests/services-container-requires-primary-user.nix;
   tests.services-github-runners = makeTest ./tests/services-github-runners.nix;
   tests.services-lorri = makeTest ./tests/services-lorri.nix;
   tests.services-nix-daemon = makeTest ./tests/services-nix-daemon.nix;
