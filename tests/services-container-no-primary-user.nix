@@ -10,5 +10,6 @@
 
     echo "checking that the generation carries no teardown" >&2
     (! test -e ${config.out}/container-teardown)
+    (! test -e ${config.out}/container-builder-teardown)
   '';
 }

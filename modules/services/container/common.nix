@@ -17,4 +17,7 @@ in
   runAs = ''launchctl asuser "$(id -u -- ${lib.escapeShellArg user})" sudo --user=${lib.escapeShellArg user} --'';
 
   appSupport = "${config.system.primaryUserHome}/Library/Application Support/com.apple.container";
+
+  # Root-owned 0700: generated client key, guest host key and known_hosts.
+  builderKeyDir = "/etc/nix/container-builder";
 }

@@ -5,9 +5,11 @@
   ...
 }:
 
-# The macOS check honours `system.checks.verifyMacOSVersion`, and the kernel is
-# either the recommended one or a pin. Evaluated without building, so the
-# kernels are not needed.
+# The Rosetta check only applies when the builder runs x86_64-linux, the macOS check
+# honours `system.checks.verifyMacOSVersion`, only a generation with the builder
+# carries the builder teardown, and the kernel is either the recommended one or
+# a pin. Evaluated without building, so the builder images
+# and kernels are not needed.
 let
   evalWith =
     module:
@@ -25,10 +27,27 @@ let
       ];
     };
   checksFor = module: (evalWith module).config.system.checks.text;
+  carriesBuilderTeardown =
+    module:
+    lib.hasInfix "container-builder-teardown" (evalWith module).config.system.systemBuilderCommands;
   activationFor = module: (evalWith module).config.system.activationScripts.extraActivation.text;
 
+  rosetta = "requires Rosetta 2";
   macOS = "services.container requires macOS 26 or later";
 
+  builderFor =
+    systems:
+    checksFor {
+      services.container.linux-builder = {
+        enable = true;
+        inherit systems;
+      };
+    };
+  x86_64 = builderFor [
+    "aarch64-linux"
+    "x86_64-linux"
+  ];
+  aarch64 = builderFor [ "aarch64-linux" ];
   defaultChecks = checksFor { };
   noMacOSCheck = checksFor { system.checks.verifyMacOSVersion = false; };
 
@@ -44,9 +63,23 @@ let
 in
 {
   test = ''
+    echo "checking the Rosetta check when the builder runs x86_64-linux" >&2
+    test ${lib.boolToString (lib.hasInfix rosetta x86_64)} = true
+
+    echo "checking no Rosetta check when the builder runs only aarch64-linux" >&2
+    test ${lib.boolToString (!lib.hasInfix rosetta aarch64)} = true
+
     echo "checking that verifyMacOSVersion = false drops the macOS check" >&2
     test ${
       lib.boolToString (lib.hasInfix macOS defaultChecks && !lib.hasInfix macOS noMacOSCheck)
+    } = true
+
+    echo "checking that only a generation with the builder carries its teardown" >&2
+    test ${
+      lib.boolToString (
+        carriesBuilderTeardown { services.container.linux-builder.enable = true; }
+        && !carriesBuilderTeardown { }
+      )
     } = true
 
     echo "checking that the recommended kernel is installed by default" >&2

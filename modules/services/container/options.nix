@@ -86,10 +86,11 @@ in
         start when the user logs in; on a headless Mac, enable automatic login
         for that user.
 
-        Published ports (`--publish`) need Local Network permission for
-        `container-runtime-linux`. macOS asks the first time a published port
-        is used, which is easy to miss when containers start in the
-        background. Without it, connections to a published port are reset
+        Published ports (`--publish`), and with them the
+        `services.container.linux-builder` builder, need Local Network
+        permission for `container-runtime-linux`. macOS asks the first time a
+        published port is used, which is easy to miss when containers start in
+        the background. Without it, connections to a published port are reset
         and the container IPs report "No route to host". Enable it in System
         Settings → Privacy & Security → Local Network, then run
         `container stop <name>` for the affected containers; launchd starts
@@ -101,8 +102,9 @@ in
         to `~/Library/Logs/container-runtime.{log,err}` and
         `~/Library/Logs/container-<name>.{log,err}`.
 
-        Disabling the module removes what it created, its containers, images
-        and a pinned kernel, and stops the runtime. Everything else stays in
+        Disabling the module removes what it created: its containers and
+        images, a pinned kernel and the `linux-builder` keys, and stops the
+        runtime. Everything else stays in
         `~/Library/Application Support/com.apple.container`.
       '';
     };

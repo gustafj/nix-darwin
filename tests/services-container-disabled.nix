@@ -20,6 +20,7 @@ in
 
     echo "checking that the generation carries no teardown of its own" >&2
     (! test -e ${config.out}/container-teardown)
+    (! test -e ${config.out}/container-builder-teardown)
 
     echo "checking that activation does not refer to the container package" >&2
     (! grep -F -- '${container}' ${config.out}/activate)

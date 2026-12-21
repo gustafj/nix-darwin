@@ -287,6 +287,7 @@ in
 {
   imports = [
     ./options.nix
+    ./builders.nix
   ];
 
   config = lib.mkMerge [
@@ -300,7 +301,7 @@ in
         containerOldSystem=$(readlink -f /run/current-system 2>/dev/null || true)
       '';
       system.activationScripts.postActivation.text = lib.mkAfter ''
-        for teardown in container-teardown; do
+        for teardown in container-builder-teardown container-teardown; do
           if [ -x "$containerOldSystem/$teardown" ] && [ ! -e "$systemConfig/$teardown" ]; then
             "$containerOldSystem/$teardown"
           fi
